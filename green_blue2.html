@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recibo Interactivo - Green & Blue</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Controles de la aplicación (Botones superiores) */
+        .app-controls {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-add { background-color: #4A773C; color: white; }
+        .btn-add:hover { background-color: #3b5e30; }
+        .btn-print { background-color: #005A9C; color: white; }
+        .btn-print:hover { background-color: #004475; }
+
+        /* Contenedor principal del recibo */
+        .recibo-container {
+            background-color: #fff;
+            width: 900px;
+            padding: 30px;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Colores institucionales */
+        .text-blue { color: #005A9C; }
+        .text-green { color: #4A773C; }
+        .border-blue { border-color: #005A9C; }
+
+        /* Inputs limpios que emulan las líneas del recibo */
+        input[type="text"], input[type="number"] {
+            border: none;
+            border-bottom: 1px solid #005A9C;
+            outline: none;
+            padding: 2px 5px;
+            font-size: 14px;
+            width: 100%;
+            color: #333;
+            background: transparent;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Checkboxes interactivos */
+        .service-item input[type="checkbox"] {
+            accent-color: #005A9C;
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        /* --- ENCABEZADO --- */
+        .header {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 0.8fr;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .logo-area .brand { font-size: 28px; font-weight: bold; }
+        .logo-area .brand span { font-weight: normal; }
+        .logo-area .sub { font-size: 20px; letter-spacing: 3px; font-weight: bold; margin-top: -5px; }
+        .logo-area .slogan { font-size: 9px; font-style: italic; margin-top: 5px; }
+
+        .services-area { text-align: center; }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .service-item { display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
+        .phones { font-size: 13px; font-weight: bold; color: #005A9C; }
+
+        .right-area { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .fecha-block { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: bold; color: #4A773C; }
+        .fecha-input {
+            width: 90px !important;
+            text-align: center;
+            letter-spacing: 2px;
+            font-weight: bold;
+            border: 1px solid #005A9C !important;
+        }
+
+        .recibo-no-box {
+            border: 2px solid #005A9C;
+            border-radius: 8px;
+            padding: 5px 15px;
+            text-align: center;
+            min-width: 140px;
+        }
+        .recibo-no-box .title { font-size: 10px; font-weight: bold; color: #4A773C; display: block; margin-bottom: 2px; }
+        .recibo-no-box .number-flex { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; }
+        .recibo-no-box .num-label { color: #8B0000; }
+        .recibo-no-box .num-value { color: #D32F2F; font-size: 20px; letter-spacing: 1px; border: none; text-align: right; width: 70px; }
+
+        /* --- DATOS DEL CLIENTE --- */
+        .client-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px 30px;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        .field-group { display: flex; align-items: flex-end; width: 100%; }
+        .field-group label { font-weight: bold; color: #555; white-space: nowrap; margin-right: 5px; }
+        
+        .client-info-row-2 {
+            grid-column: span 2;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        /* --- TABLA DE DESCRIPCIÓN E INTERACTIVIDAD --- */
+        .table-main {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #005A9C;
+            margin-bottom: 30px;
+        }
+        .table-main th {
+            font-weight: bold;
+            font-size: 14px;
+            padding: 10px;
+            border: 1px solid #005A9C;
+            color: #4A773C;
+            letter-spacing: 1px;
+            background-color: transparent;
+        }
+        .table-main td {
+            border-right: 1px solid #005A9C;
+            border-left: 1px solid #005A9C;
+            padding: 5px;
+            vertical-align: middle;
+        }
+        .col-desc { width: 75%; }
+        .col-vr { width: 25%; }
+        
+        /* Inputs dentro de la tabla */
+        .table-main input[type="text"] { border-bottom: none; }
+        .table-main input[type="number"] { border-bottom: none; text-align: right; font-size: 15px; font-weight: bold; }
+
+        /* Contenedor de Observaciones fijo abajo de las descripciones */
+        .observaciones-row td {
+            border-top: 1px solid #005A9C;
+            padding: 10px;
+        }
+        .observaciones-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .observaciones-label { font-size: 12px; font-weight: bold; color: #4A773C; white-space: nowrap; margin-top: 3px;}
+        .observaciones-container textarea {
+            width: 100%;
+            height: 50px;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 13px;
+        }
+
+        /* Fila de Totales */
+        .total-row {
+            border-top: 1px solid #005A9C;
+        }
+        .total-label {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: #005A9C;
+            border-right: 1px solid #005A9C;
+            padding: 10px;
+        }
+        .total-value-wrapper {
+            font-weight: bold;
+            font-size: 16px;
+            color: #005A9C;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Botón de eliminar fila interna */
+        .btn-del {
+            background: none;
+            border: none;
+            color: #D32F2F;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        /* --- FIRMAS --- */
+        .signatures-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 60px;
+            margin-bottom: 15px;
+        }
+        .signature-block { text-align: center; width: 250px; }
+        .signature-line { border-top: 1px solid #005A9C; margin-bottom: 8px; }
+        .signature-text { font-size: 11px; font-weight: bold; color: #4A773C; letter-spacing: 0.5px; }
+
+        /* REGLAS DE OPTIMIZACIÓN PARA IMPRESIÓN (O GUARDADO EN PDF) */
+        @media print {
+            body { background-color: #fff; padding: 0; }
+            .app-controls, .btn-del { display: none !important; }
+            .recibo-container { border: none; box-shadow: none; width: 100%; padding: 0; }
+            input, textarea { border-bottom: none !important; }
+            .field-line { border-bottom: 1px solid #005A9C !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-controls">
+        <button class="btn btn-add" onclick="agregarFila()">➕ Añadir Fila de Descripción</button>
+        <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+    </div>
+
+    <div class="recibo-container">
+
+        <header class="header">
+            <div class="logo-area">
+                <div class="brand text-green">GREEN <span class="text-blue">&</span> BLUE</div>
+                <div class="sub text-blue">aquamarine</div>
+                <div class="slogan text-blue">Efecto y prevención en la funcionalidad física</div>
+            </div>
+
+            <div class="services-area text-blue">
+                <div class="services-grid">
+                    <div class="service-item"><input type="checkbox"> REHABILITACIÓN</div>
+                    <div class="service-item"><input type="checkbox"> ENTRETENIMIENTO</div>
+                    <div class="service-item"><input type="checkbox"> MASAJES</div>
+                    <div class="service-item"><input type="checkbox"> NATACIÓN</div>
+                </div>
+                <div class="phones"><span>📞</span> 318 868 8008 / 310 740 6038</div>
+            </div>
+
+            <div class="right-area">
+                <div class="fecha-block">
+                    <span>Fecha Inicio</span>
+                    <input type="text" class="fecha-input" placeholder="DD/MM/AA">
+                </div>
+                <div class="fecha-block">
+                    <span>Fecha Finalización</span>
+                    <input type="text" class="fecha-input" placeholder="DD/MM/AA">
+                </div>
+                <div class="recibo-no-box">
+                    <span class="title">RECIBO</span>
+                    <div class="number-flex">
+                        <span class="num-label">Nº</span>
+                        <input type="text" class="num-value" value="0455">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="client-info">
+            <div class="field-group">
+                <label>Señor (es):</label>
+                <input type="text">
+            </div>
+            <div class="field-group">
+                <label>Dirección:</label>
+                <input type="text">
+            </div>
+            
+            <div class="client-info-row-2">
+                <div class="field-group" style="flex: 2;"><label>Teléfono:</label><input type="text"></div>
+                <div class="field-group" style="flex: 2;"><label>Ciudad:</label><input type="text"></div>
+                <div class="field-group" style="flex: 1;"><label>Edad:</label><input type="text"></div>
+                <div class="field-group" style="flex: 1;"><label>Peso:</label><input type="text"></div>
+                <div class="field-group" style="flex: 1;"><label>Talla:</label><input type="text"></div>
+                <div class="field-group" style="flex: 1;"><label>PPL:</label><input type="text"></div>
+            </div>
+        </section>
+
+        <table class="table-main" id="tablaRecibo">
+            <thead>
+                <tr>
+                    <th class="col-desc">DESCRIPCIÓN</th>
+                    <th class="col-vr">VR. TOTAL</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpoTabla">
+                <tr class="item-row">
+                    <td>
+                        <div style="display:flex; align-items:center;">
+                            <button class="btn-del" onclick="eliminarFila(this)">❌</button>
+                            <input type="text" placeholder="Escribe el concepto o servicio...">
+                        </div>
+                    </td>
+                    <td>
+                        <input type="number" class="valor-input" placeholder="0.00" oninput="calcularTotal()">
+                    </td>
+                </tr>
+                <tr class="item-row">
+                    <td>
+                        <div style="display:flex; align-items:center;">
+                            <button class="btn-del" onclick="eliminarFila(this)">❌</button>
+                            <input type="text" placeholder="Escribe el concepto o servicio...">
+                        </div>
+                    </td>
+                    <td>
+                        <input type="number" class="valor-input" placeholder="0.00" oninput="calcularTotal()">
+                    </td>
+                </tr>
+            </tbody>
+            
+            <tfoot>
+                <tr class="observaciones-row">
+                    <td class="col-desc">
+                        <div class="observaciones-container">
+                            <span class="observaciones-label">OBSERVACIONES:</span>
+                            <textarea placeholder="Anotaciones médicas, del instructor o estado de pago..."></textarea>
+                        </div>
+                    </td>
+                    <td class="col-vr" style="vertical-align: bottom;">
+                        </td>
+                </tr>
+                <tr class="total-row">
+                    <td class="total-label">TOTAL</td>
+                    <td class="total-value-wrapper">
+                        <span>$</span>
+                        <span id="granTotal">0.00</span>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <footer class="signatures-container">
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div class="signature-text">FIRMA DEL INSTRUCTOR</div>
+            </div>
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div class="signature-text">FIRMA DEL USUARIO</div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Función principal para calcular la suma de los valores
+        function calcularTotal() {
+            let inputsValores = document.querySelectorAll('.valor-input');
+            let suma = 0;
+
+            inputsValores.forEach(input => {
+                let valor = parseFloat(input.value);
+                if (!isNaN(valor)) {
+                    suma += valor;
+                }
+            });
+
+            // Formatea el resultado con separador de miles y dos decimales
+            document.getElementById('granTotal').innerText = suma.toLocaleString('es-CO', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Función para agregar nuevas filas de descripción dinámicamente
+        function agregarFila() {
+            let tbody = document.getElementById('cuerpoTabla');
+            let nuevaFila = document.createElement('tr');
+            nuevaFila.className = 'item-row';
+            
+            nuevaFila.innerHTML = `
+                <td>
+                    <div style="display:flex; align-items:center;">
+                        <button class="btn-del" onclick="eliminarFila(this)">❌</button>
+                        <input type="text" placeholder="Escribe el concepto o servicio...">
+                    </div>
+                </td>
+                <td>
+                    <input type="number" class="valor-input" placeholder="0.00" oninput="calcularTotal()">
+                </td>
+            `;
+            
+            tbody.appendChild(nuevaFila);
+        }
+
+        // Función para eliminar filas y actualizar el total inmediatamente
+        function eliminarFila(boton) {
+            let fila = boton.closest('tr');
+            fila.remove();
+            calcularTotal(); // Recalcular al borrar un ítem
+        }
+    </script>
+</body>
+</html>

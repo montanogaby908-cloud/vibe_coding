@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recibo Green & Blue Aquamarine</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .recibo-container {
+            background-color: #fff;
+            width: 900px;
+            padding: 30px;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .text-blue { color: #005A9C; }
+        .text-green { color: #4A773C; }
+        .border-blue { border-color: #005A9C; }
+
+        .header {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 0.8fr;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo-area .brand {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .logo-area .brand span {
+            font-weight: normal;
+        }
+        .logo-area .sub {
+            font-size: 20px;
+            letter-spacing: 3px;
+            font-weight: bold;
+            margin-top: -5px;
+        }
+        .logo-area .slogan {
+            font-size: 9px;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .services-area {
+            text-align: center;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .service-item {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 5px;
+        }
+        .checkbox-fake {
+            width: 12px;
+            height: 12px;
+            border: 1px solid #005A9C;
+            display: inline-block;
+        }
+        .phones {
+            font-size: 13px;
+            font-weight: bold;
+            color: #005A9C;
+        }
+
+        .right-area {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        .fecha-block {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #4A773C;
+        }
+        .fecha-boxes {
+            display: flex;
+            border: 1px solid #005A9C;
+        }
+        .fecha-boxes span {
+            width: 25px;
+            height: 20px;
+            border-right: 1px solid #005A9C;
+        }
+        .fecha-boxes span:last-child {
+            border-right: none;
+        }
+
+        .recibo-no-box {
+            border: 2px solid #005A9C;
+            border-radius: 8px;
+            padding: 5px 15px;
+            text-align: center;
+            min-width: 140px;
+        }
+        .recibo-no-box .title {
+            font-size: 10px;
+            font-weight: bold;
+            color: #4A773C;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .recibo-no-box .number-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .recibo-no-box .num-label { color: #8B0000; }
+        .recibo-no-box .num-value { color: #D32F2F; font-size: 20px; letter-spacing: 1px; }
+
+
+        .client-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px 30px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+        .field-group {
+            display: flex;
+            align-items: flex-end;
+            width: 100%;
+        }
+        .field-group label {
+            font-weight: bold;
+            color: #555;
+            white-space: nowrap;
+            margin-right: 5px;
+        }
+        .field-line {
+            flex-grow: 1;
+            border-bottom: 1px solid #005A9C;
+            height: 20px;
+        }
+        
+        /* Fila de abajo (múltiples campos cortos) */
+        .client-info-row-2 {
+            grid-column: span 2;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+
+        /* --- TABLA DE DESCRIPCIÓN --- */
+        .table-container {
+            border: 1px solid #005A9C;
+            width: 100%;
+            margin-bottom: 40px;
+            display: grid;
+            grid-template-columns: 1fr 160px;
+        }
+
+        .th {
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            padding: 8px;
+            border-bottom: 1px solid #005A9C;
+            color: #4A773C;
+            letter-spacing: 1px;
+        }
+        .th-desc { border-right: 1px solid #005A9C; }
+
+        /* Cuerpo principal vacío para rellenar a mano */
+        .td-desc {
+            height: 220px;
+            border-right: 1px solid #005A9C;
+            position: relative;
+        }
+        .td-vr {
+            height: 220px;
+        }
+
+        /* Sección Observaciones integrada abajo a la izquierda */
+        .observaciones-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            border-top: 1px solid #005A9C;
+            padding: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #4A773C;
+            height: 60px;
+        }
+
+        /* Sección de Totales en la esquina inferior derecha */
+        .total-box-label {
+            border-top: 1px solid #005A9C;
+            border-right: 1px solid #005A9C;
+            background-color: #fff;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            color: #005A9C;
+        }
+        .total-box-value {
+            border-top: 1px solid #005A9C;
+            padding: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #005A9C;
+            display: flex;
+            align-items: center;
+        }
+
+
+        /* --- FIRMAS --- */
+        .signatures-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 50px;
+            margin-bottom: 10px;
+        }
+        .signature-block {
+            text-align: center;
+            width: 250px;
+        }
+        .signature-line {
+            border-top: 1px solid #005A9C;
+            margin-bottom: 8px;
+        }
+        .signature-text {
+            font-size: 11px;
+            font-weight: bold;
+            color: #4A773C;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="recibo-container">
+
+    <header class="header">
+        <div class="logo-area">
+            <div class="brand text-green">GREEN <span class="text-blue">&</span> BLUE</div>
+            <div class="sub text-blue">aquamarine</div>
+            <div class="slogan text-blue">Efecto y prevención en la funcionalidad física</div>
+        </div>
+
+        <div class="services-area text-blue">
+            <div class="services-grid">
+                <div class="service-item">
+                    <span class="checkbox-fake"></span> REHABILITACIÓN
+                </div>
+                <div class="service-item">
+                    <span class="checkbox-fake"></span> ENTRETENIMIENTO
+                </div>
+                <div class="service-item">
+                    <span class="checkbox-fake"></span> MASAJES
+                </div>
+                <div class="service-item">
+                    <span class="checkbox-fake"></span> NATACIÓN
+                </div>
+            </div>
+            <div class="phones">
+                <span>📞</span> 318 868 8008 / 310 740 6038
+            </div>
+        </div>
+
+        <div class="right-area">
+            <div class="fecha-block">
+                <span>Fecha Inicio</span>
+                <div class="fecha-boxes"><span></span><span></span><span></span></div>
+            </div>
+            <div class="fecha-block">
+                <span>Fecha Finalización</span>
+                <div class="fecha-boxes"><span></span><span></span><span></span></div>
+            </div>
+            <div class="recibo-no-box">
+                <span class="title">RECIBO</span>
+                <div class="number-flex">
+                    <span class="num-label">Nº</span>
+                    <span class="num-value">0455</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="client-info">
+        <div class="field-group">
+            <label>Señor (es):</label>
+            <div class="field-line"></div>
+        </div>
+        <div class="field-group">
+            <label>Dirección:</label>
+            <div class="field-line"></div>
+        </div>
+        
+        <div class="client-info-row-2">
+            <div class="field-group" style="flex: 2;">
+                <label>Teléfono:</label>
+                <div class="field-line"></div>
+            </div>
+            <div class="field-group" style="flex: 2;">
+                <label>Ciudad:</label>
+                <div class="field-line"></div>
+            </div>
+            <div class="field-group" style="flex: 1;">
+                <label>Edad:</label>
+                <div class="field-line"></div>
+            </div>
+            <div class="field-group" style="flex: 1;">
+                <label>Peso:</label>
+                <div class="field-line"></div>
+            </div>
+            <div class="field-group" style="flex: 1;">
+                <label>Talla:</label>
+                <div class="field-line"></div>
+            </div>
+            <div class="field-group" style="flex: 1;">
+                <label>PPL:</label>
+                <div class="field-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <main class="table-container">
+        <div class="th th-desc">DESCRIPCIÓN</div>
+        <div class="th">VR. TOTAL</div>
+
+        <div class="td-desc">
+            <div class="observaciones-box">OBSERVACIONES</div>
+        </div>
+        <div class="td-vr"></div>
+
+        <div class="total-box-label">TOTAL</div>
+        <div class="total-box-value">$</div>
+    </main>
+
+    <footer class="signatures-container">
+        <div class="signature-block">
+            <div class="signature-line"></div>
+            <div class="signature-text">FIRMA DEL INSTRUCTOR</div>
+        </div>
+        <div class="signature-block">
+            <div class="signature-line"></div>
+            <div class="signature-text">FIRMA DEL USUARIO</div>
+        </div>
+    </footer>
+
+</div>
+
+</body>
+</html>
